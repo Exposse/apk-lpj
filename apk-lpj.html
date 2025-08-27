@@ -1,0 +1,379 @@
+ <!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Kasir Gabungan</title>
+<style>
+/* RESET & BODY */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  min-height: 100vh;
+}
+/* CONTAINER */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: white;
+  padding: 30px;
+  text-align: center;
+}
+.header h1 { font-size: 2.5rem; margin-bottom: 10px; font-weight: 300; }
+.header p { font-size: 1rem; }
+/* CONTENT */
+.content { padding: 30px; }
+/* FORM GROUP */
+.form-group {
+  margin-bottom: 25px;
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+}
+.form-group:hover { border-color: #4CAF50; transform: translateY(-2px); }
+.form-group label {
+  display: block; margin-bottom: 8px; font-weight: 600; color: #333; font-size: 1.1rem;
+}
+/* INPUT ROW */
+.input-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 15px; align-items: center;
+}
+.input-row input[type="text"], .input-row input[type="number"] {
+  padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem;
+  transition: all 0.3s ease; width: 100%;
+}
+.input-row input[type="text"]:focus, .input-row input[type="number"]:focus {
+  outline: none; border-color: #4CAF50; box-shadow: 0 0 10px rgba(76,175,80,0.3);
+}
+/* BUTTONS */
+.btn { padding: 12px 25px; border: none; border-radius: 8px; font-size: 1rem;
+  font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; }
+.btn-primary { background: linear-gradient(135deg, #4CAF50, #45a049); color: white; }
+.btn-danger { background: linear-gradient(135deg, #f44336, #da190b); color: white; }
+.btn-info { background: linear-gradient(135deg, #2196F3, #1976D2); color: white; }
+.btn-success { background: linear-gradient(135deg, #FF9800, #F57C00); color: white; }
+.btn-primary:hover, .btn-danger:hover, .btn-info:hover, .btn-success:hover {
+  transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+/* TOTAL SECTION */
+.total-section {
+  background: linear-gradient(135deg, #2196F3, #1976D2);
+  color: white; padding: 25px; border-radius: 12px; margin: 25px 0; text-align: center;
+}
+.total-amount { font-size: 2.5rem; font-weight: bold; margin: 10px 0; }
+/* ACTIONS */
+.actions {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 15px; margin-top: 25px;
+}
+/* ITEM LIST */
+.items-list { margin-top: 25px; }
+.item {
+  background: white; border: 2px solid #e0e0e0; border-radius: 10px;
+  padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+  transition: all 0.3s ease;
+}
+.item:hover { border-color: #4CAF50; transform: translateX(5px); }
+.item-info { flex-grow: 1; }
+.item-name { font-weight: 600; color: #333; margin-bottom: 5px; }
+.item-details { color: #666; font-size: 0.9rem; }
+.item-total { font-size: 1.2rem; font-weight: bold; color: #4CAF50; margin-right: 15px; }
+.btn-remove {
+  background: #f44336; color: white; border: none; border-radius: 50%;
+  width: 35px; height: 35px; cursor: pointer; transition: all 0.3s ease;
+}
+.btn-remove:hover { background: #da190b; transform: scale(1.1); }
+/* HISTORY */
+.history-section { margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px; }
+.history-item { background: white; border-radius: 8px; padding: 15px; margin-bottom: 10px; border-left: 4px solid #4CAF50; }
+.history-date { font-size: 0.9rem; color: #666; margin-bottom: 5px; }
+.history-total { font-size: 1.1rem; font-weight: bold; color: #4CAF50; }
+/* PRINT */
+@media print {
+  body * { visibility: hidden; }
+  .print-content, .print-content * { visibility: visible; }
+  .print-content { position: absolute; left: 0; top: 0; width: 100%; }
+  .no-print { display: none !important; }
+}
+.print-content { display: none; }
+.print-content.printing { display: block; }
+/* FORM RAPAT DI ATAS STRUK */
+.form-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.form-row input { flex: 1; padding: 6px; font-size: 14px; }
+.form-row button { padding: 6px 12px; font-size: 14px; }
+@media (max-width: 768px) {
+  .input-row { grid-template-columns: 1fr; gap: 10px; }
+  .actions { grid-template-columns: 1fr; }
+  .header h1 { font-size: 2rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🛒 Pertanggungjawaban</h1>
+    <p>Hitung total belanja Anda dengan mudah</p>
+  </div>
+
+  <div class="content">
+    <!-- Tambah Item -->
+    <div class="form-group">
+      <label>Tambah Item Belanja</label>
+      <div class="input-row">
+        <input type="text" id="itemName" placeholder="Nama barang">
+        <input type="number" id="itemPrice" placeholder="Harga satuan" min="0">
+        <input type="number" id="itemQuantity" placeholder="Jumlah" min="1" value="1">
+        <button class="btn btn-primary" onclick="addItem()">Tambah</button>
+      </div>
+    </div>
+
+    <!-- Total Belanja -->
+    <div class="total-section">
+      <h2>Total Belanja</h2>
+      <div class="total-amount" id="totalAmount">Rp 0</div>
+      <p id="itemCount">0 item</p>
+    </div>
+
+    <!-- Form Anggaran & Nama -->
+   <div class="content">
+    <div class="form-group">
+        <label>Data Pertanggungjawaban</label>
+        <div class="form-row">
+            <input id="inputAnggaran" type="number" value="50000" placeholder="Anggaran" style="flex: 1;">
+            <input id="namaUnitKerja" type="text" placeholder="Unit Kerja" style="flex: 2;">
+        </div>
+        <div class="form-row">
+            <input id="namaPenerima" type="text" placeholder="Nama Penerima">
+            <input id="nipPenerima" type="text" placeholder="NIP Penerima">
+        </div>
+        <div class="form-row">
+            <input id="namaPenyetor" type="text" placeholder="Nama Yang Melaporkan">
+            <input id="nipPenyetor" type="text" placeholder="NIP Yang Melaporkan">
+        </div>
+    </div>
+
+    <div class="form-row" style="justify-content: center; margin-top: 20px;">
+        <button class="btn btn-info" onclick="printReceipt()">🖨️ Print Struk</button>
+        <button class="btn btn-success" onclick="saveTransaction()">💾 Simpan Transaksi</button>
+        <button class="btn btn-danger" onclick="clearAll()">🗑️ Hapus Semua</button>
+    </div>
+
+    </div>
+
+    <!-- Daftar Item -->
+    <div class="items-list" id="itemsList"></div>
+
+    <!-- Riwayat Transaksi -->
+    <div class="history-section">
+      <h3>Riwayat Transaksi</h3>
+      <div id="transactionHistory">
+        <p style="color: #666; text-align: center;">Belum ada transaksi tersimpan</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Print Content -->
+<div class="print-content" id="printContent">
+  <div class="kop" style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 30px;">
+    <h1 style="margin: 0; font-size: 24px;">Laporan Pertanggungjawaban Konsumsi</h1>
+    <h2  <p style="text-align:center; margin-top:40px;">Unit Kerja: <span id="printUnitKerja"></span></p></h2><br>
+    <p style="margin: 0;">Jl. Terusan Jend. Sudirman, Cibeber, Kec. Cimahi Sel., Kota Cimahi, Jawa Barat</p>
+  </div>
+  <p id="printDate" style="text-align:right;"></p>
+  <div id="printItems"></div>
+  <h3 style="text-align:right;" id="printTotal"></h3>
+  <p style="text-align:right;" id="printSelisih"></p>
+
+  <div style="margin-top: 60px;">
+    <table style="width: 100%; text-align: center;">
+      <tr>
+        <!-- Kolom Yang Menerima -->
+        <td style="padding: 0 20px;">
+		  <strong></span><br><br>
+          <strong>Yang Menerima</strong><br><br><br><br>
+          <span id="printPenerima"></span><br>
+          <span id="printNIPPenerima"></span><br>
+          ______________________
+        </td>
+        <!-- Kolom Yang Melaporkan -->
+        <td style="padding: 0 20px;">
+          <strong>Cimahi</strong>, <span id="printDeliveryDate"></span><br><br>
+          <strong>Yang Melaporkan</strong><br><br><br><br>
+          <span id="printPenyetor"></span><br>
+          <span id="printNIPPenyetor"></span><br>
+          ______________________
+        </td>
+      </tr>
+    </table>
+    <p  >
+    </p>
+  </div>
+</div>
+
+<script>
+// DATA
+let items = [];
+let transactionHistory = [];
+
+// LOAD DATA
+window.onload = function(){ loadTransactionHistory(); loadItems(); };
+
+// TAMBAH ITEM
+function addItem() {
+  const name = document.getElementById('itemName').value.trim();
+  const price = parseFloat(document.getElementById('itemPrice').value);
+  const quantity = parseInt(document.getElementById('itemQuantity').value);
+  if (!name || !price || !quantity) {
+    alert('Mohon isi semua field!');
+    return;
+  }
+  const total = price * quantity;
+  const item = { id: Date.now(), name, price, quantity, total };
+  items.push(item);
+  displayItems(); calculateTotal(); clearForm(); saveItems();
+}
+
+// sishumad ITEM
+function removeItem(id) {
+  items = items.filter(it=>it.id!==id);
+  displayItems(); calculateTotal(); saveItems();
+}
+
+// TAMPILKAN ITEM
+function displayItems() {
+  const itemsList = document.getElementById('itemsList');
+  if(items.length===0){
+    itemsList.innerHTML='<p style="text-align:center; color:#666;">Belum ada item</p>';
+    return;
+  }
+  itemsList.innerHTML = items.map(it=>`
+    <div class="item">
+      <div class="item-info">
+        <div class="item-name">${it.name}</div>
+        <div class="item-details">${formatRupiah(it.price)} × ${it.quantity} = ${formatRupiah(it.total)}</div>
+      </div>
+      <div class="item-total">${formatRupiah(it.total)}</div>
+      <button class="btn-remove" onclick="removeItem(${it.id})">×</button>
+    </div>`).join('');
+}
+
+// TOTAL
+function calculateTotal() {
+  const total = items.reduce((s,i)=>s+i.total,0);
+  const count = items.reduce((s,i)=>s+i.quantity,0);
+  document.getElementById('totalAmount').textContent = formatRupiah(total);
+  document.getElementById('itemCount').textContent = count+' item';
+}
+
+// FORMAT RUPIAH
+function formatRupiah(amount){ return 'Rp ' + amount.toLocaleString('id-ID'); }
+function clearForm(){
+  document.getElementById('itemName').value='';
+  document.getElementById('itemPrice').value='';
+  document.getElementById('itemQuantity').value='1';
+}
+function clearAll(){
+  if(items.length===0)return;
+  if(confirm('Hapus semua item?')){ items=[]; displayItems(); calculateTotal(); saveItems(); }
+}
+
+// PRINT
+function printReceipt() {
+  if(items.length===0){ alert('Tidak ada item!'); return; }
+  const penerima=document.getElementById('namaPenerima').value.trim();
+  const nipPenerima=document.getElementById('nipPenerima').value.trim();
+  const penyetor=document.getElementById('namaPenyetor').value.trim();
+  const nipPenyetor=document.getElementById('nipPenyetor').value.trim();
+  const unitKerja=document.getElementById('namaUnitKerja').value.trim();
+  const anggaran=parseFloat(document.getElementById('inputAnggaran').value)||0;
+
+  document.getElementById('printDate').textContent = new Date().toLocaleString('id-ID');
+  document.getElementById('printDeliveryDate').textContent = new Date().toLocaleDateString('id-ID');
+  document.getElementById('printItems').innerHTML = items.map(it=>`
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+      <div><strong>${it.name}</strong><br><small>${formatRupiah(it.price)} × ${it.quantity}</small></div>
+      <div><strong>${formatRupiah(it.total)}</strong></div>
+    </div>`).join('');
+
+  const total=items.reduce((s,i)=>s+i.total,0);
+  const selisih=total-anggaran;
+  document.getElementById('printTotal').textContent='Total: '+formatRupiah(total);
+  document.getElementById('printSelisih').textContent=selisih>0?'Kelebihan: '+formatRupiah(selisih):'Kekurangan: '+formatRupiah(Math.abs(selisih));
+
+  document.getElementById('printPenerima').textContent=penerima||'';
+  document.getElementById('printNIPPenerima').textContent=nipPenerima||'';
+  document.getElementById('printPenyetor').textContent=penyetor||'';
+  document.getElementById('printNIPPenyetor').textContent=nipPenyetor||'';
+  document.getElementById('printUnitKerja').textContent=unitKerja||'';
+
+  document.getElementById('printContent').classList.add('printing');
+  window.print();
+  document.getElementById('printContent').classList.remove('printing');
+}
+
+// TRANSAKSI
+function saveTransaction() {
+  if(items.length===0){ alert('Tidak ada transaksi!'); return; }
+  const total=items.reduce((s,i)=>s+i.total,0);
+  const count=items.reduce((s,i)=>s+i.quantity,0);
+  const transaction={id:Date.now(), date:new Date().toLocaleString('id-ID'), items:[...items], total, itemCount:count};
+  transactionHistory.unshift(transaction);
+  if(transactionHistory.length>10) transactionHistory=transactionHistory.slice(0,10);
+  saveTransactionHistory(); displayTransactionHistory();
+  if(confirm('Transaksi disimpan! Buat baru?')) clearAll();
+}
+
+// SIMPAN & LOAD TRANSAKSI
+function saveTransactionHistory(){ localStorage.setItem('transactionHistory', JSON.stringify(transactionHistory)); }
+function loadTransactionHistory(){
+  const saved=localStorage.getItem('transactionHistory');
+  if(saved){transactionHistory=JSON.parse(saved); displayTransactionHistory();}
+}
+function displayTransactionHistory() {
+  const div=document.getElementById('transactionHistory');
+  if(transactionHistory.length===0){div.innerHTML='<p style="color:#666;">Belum ada transaksi</p>'; return;}
+  div.innerHTML=transactionHistory.map(tr=>`
+    <div class="history-item">
+      <div class="history-date">${tr.date}</div>
+      <div class="history-total">${formatRupiah(tr.total)} (${tr.itemCount} item)</div>
+      <small>${tr.items.map(i=>i.name+'('+i.quantity+')').join(', ')}</small>
+      
+      <button class="btn btn-danger btn-small" onclick="deleteTransaction(${tr.id})">Hapus</button>
+    </div>`).join('');
+}
+
+function deleteTransaction(id){
+  if(confirm('Hapus transaksi ini?')){
+    transactionHistory=transactionHistory.filter(t=>t.id!==id);
+    saveTransactionHistory(); displayTransactionHistory();
+  }
+}
+
+// SIMPAN ITEM
+function saveItems(){ localStorage.setItem('items', JSON.stringify(items)); }
+function loadItems(){
+  const saved=localStorage.getItem('items');
+  if(saved){items=JSON.parse(saved); displayItems(); calculateTotal();}
+}
+
+// ENTER KEY
+document.addEventListener('keypress', function(e){
+  if(e.key==='Enter' && (e.target.id==='itemName'||e.target.id==='itemPrice'||e.target.id==='itemQuantity')) addItem();
+});
+</script>
+</body>
+</html>
